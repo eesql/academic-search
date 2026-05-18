@@ -31,6 +31,22 @@
   "study_type": null,
   "sample_size": null,
   "population": null,
+  "organism": null,
+  "strain": null,
+  "chassis": null,
+  "pathway": null,
+  "engineering_goal": null,
+  "experimental_system": null,
+  "gene_symbols": [],
+  "protein_accessions": [],
+  "sequence_accessions": [],
+  "geo_accessions": [],
+  "sra_accessions": [],
+  "plasmid_ids": [],
+  "igem_part_ids": [],
+  "sbol_ids": [],
+  "protocol_url": null,
+  "biosafety_level": null,
   "citation_count": 90000,
   "download_count": null,
   "open_access_status": "green",
@@ -76,6 +92,22 @@
 | `study_type` | string | 否 | 医学/社科研究类型，如 RCT、cohort、case-control、survey、qualitative |
 | `sample_size` | integer | 否 | 研究样本量 |
 | `population` | string | 否 | 研究对象、人群或样本来源 |
+| `organism` | string | 否 | 研究物种或工程对象，如 `Escherichia coli`、`Saccharomyces cerevisiae` |
+| `strain` | string | 否 | 菌株、细胞系或具体工程宿主 |
+| `chassis` | string | 否 | 合成生物学底盘系统，如 E. coli、酵母、哺乳动物细胞、cell-free extract |
+| `pathway` | string | 否 | 目标代谢通路、信号通路或工程路线 |
+| `engineering_goal` | string | 否 | 工程目标，如 biosensor、pathway optimization、gene circuit、bioproduction、biocontainment |
+| `experimental_system` | string | 否 | 实验系统，如 in vivo、in vitro、cell-free、microfluidic、computational design |
+| `gene_symbols` | string[] | 否 | 基因符号列表 |
+| `protein_accessions` | string[] | 否 | UniProt 等蛋白 accession |
+| `sequence_accessions` | string[] | 否 | GenBank / RefSeq / ENA 等序列 accession |
+| `geo_accessions` | string[] | 否 | GEO 数据集 accession |
+| `sra_accessions` | string[] | 否 | SRA 测序数据 accession |
+| `plasmid_ids` | string[] | 否 | Addgene 或其他质粒库 ID |
+| `igem_part_ids` | string[] | 否 | iGEM Registry part ID，如 `BBa_...` |
+| `sbol_ids` | string[] | 否 | SBOL URI、display ID 或 SynBioHub 记录 ID |
+| `protocol_url` | string | 否 | protocols.io、补充材料或开放实验协议链接 |
+| `biosafety_level` | string | 否 | BSL 或 biosafety 相关标注；仅在来源明确给出时填写 |
 | `citation_count` | integer | 否 | 引用数（来自 Scholar 或 Semantic Scholar） |
 | `download_count` | integer | 否 | 下载次数（CNKI 特有字段，其他平台为 null） |
 | `open_access_status` | string | 否 | 开放获取状态，如 `gold`、`green`、`hybrid`、`bronze`、`closed`、`unknown` |
@@ -164,6 +196,12 @@
 | `mesh_terms` | PubMed / Europe PMC |
 | `jel_codes` | RePEc / Crossref / 出版商页面 |
 | `code_url` | Papers with Code > 论文官方页面 > GitHub 链接 |
+| `gene_symbols` / `protein_accessions` | UniProt > NCBI Gene > 论文正文/补充材料 |
+| `sequence_accessions` / `geo_accessions` / `sra_accessions` | NCBI E-utilities > Europe PMC 全文 > 论文补充材料 |
+| `plasmid_ids` | Addgene > 论文补充材料 |
+| `igem_part_ids` | iGEM Registry > 论文正文/补充材料 |
+| `sbol_ids` | SynBioHub > 论文补充材料 |
+| `protocol_url` | protocols.io > Europe PMC 全文 > 出版商补充材料 |
 | `download_count` | 仅 CNKI 提供，无需合并 |
 
 ### 合并示例

@@ -81,6 +81,7 @@ Academic-Search 现在按学科选择检索源、query expansion、排序规则�
 |------|----------|
 | CS / AI | arXiv、Semantic Scholar、ACM/IEEE、Papers with Code、CCF/顶会标注 |
 | 医学 / 生命科学 | PubMed、Europe PMC、MeSH、系统综述/RCT 等证据等级 |
+| 生命科学 / 合成生物学 | PubMed、Europe PMC、bioRxiv、Addgene、iGEM Registry、SynBioHub、UniProt、NCBI 数据库 |
 | 物理 / 数学 | arXiv 分类、MSC、NASA ADS / INSPIRE HEP 方向预留 |
 | 化学 / 材料 | Crossref、OpenAlex、ChemRxiv、ACS/RSC/Springer/Wiley 访问状态 |
 | 社科 / 经济 | JEL、RePEc/NBER/SSRN、方法类型和工作论文状态 |

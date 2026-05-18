@@ -1,7 +1,7 @@
 ---
 name: academic-search
 description: |
-  学术论文搜索、引用分析、开放获取 PDF 判定与结构化元数据提取专用 Skill。Use when the user asks to search/find papers, do literature review/survey/systematic review/PRISMA work, get citation counts, export BibTeX/RIS-style references, find papers by author, inspect PDF/open-access availability, or work with arXiv, Semantic Scholar, OpenAlex, Crossref, Unpaywall, PubMed, Google Scholar, ACM DL, IEEE Xplore, Papers with Code, CNKI, ScienceDirect, Wiley, Springer, ACS, MeSH, JEL, MSC, or ACM CCS.
+  学术论文搜索、引用分析、开放获取 PDF 判定与结构化元数据提取专用 Skill。Use when the user asks to search/find papers, do literature review/survey/systematic review/PRISMA work, get citation counts, export BibTeX/RIS-style references, find papers by author, inspect PDF/open-access availability, or work with arXiv, Semantic Scholar, OpenAlex, Crossref, Unpaywall, PubMed, Europe PMC, bioRxiv, medRxiv, Google Scholar, ACM DL, IEEE Xplore, Papers with Code, CNKI, ScienceDirect, Wiley, Springer, ACS, MeSH, JEL, MSC, ACM CCS, synthetic biology, metabolic engineering, gene circuits, CRISPR, chassis organisms, plasmids, Addgene, iGEM Registry, SynBioHub, UniProt, NCBI Gene, SRA, or GEO.
 metadata:
   version: "1.2.0"
 ---
@@ -97,6 +97,7 @@ arXiv、Semantic Scholar、PubMed、Papers with Code 等 API 平台无需 Chrome
 |------|----------|----------|
 | 计算机 / AI | `references/disciplines/computer-science.md` | arXiv、Semantic Scholar、ACM DL、IEEE、DBLP、Papers with Code |
 | 医学 / 生命科学 | `references/disciplines/biomedicine.md` | PubMed、PMC、Europe PMC、ClinicalTrials、bioRxiv、medRxiv |
+| 生命科学 / 合成生物学 | `references/disciplines/synthetic-biology.md` | PubMed、Europe PMC、bioRxiv、OpenAlex、Crossref、Unpaywall、NCBI、UniProt、Addgene、iGEM Registry、SynBioHub |
 | 物理 / 数学 | `references/disciplines/physics-math.md` | arXiv categories、NASA ADS、INSPIRE HEP、MSC |
 | 化学 / 材料 | `references/disciplines/chemistry-materials.md` | Crossref、OpenAlex、ChemRxiv、ACS、RSC、Springer、Wiley |
 | 经济 / 社科 | `references/disciplines/economics-social-science.md` | RePEc、NBER、SSRN、OSF、PsyArXiv、JEL |
