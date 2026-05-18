@@ -272,6 +272,7 @@ Academic-Search now selects sources, query expansion, ranking rules, and output 
 |------------|-------|
 | CS / AI | arXiv, Semantic Scholar, ACM/IEEE, Papers with Code, CCF/top-venue labels |
 | Medicine / Life Science | PubMed, Europe PMC, MeSH, evidence ranking for systematic reviews and RCTs |
+| Life Science / Synthetic Biology | PubMed, Europe PMC, bioRxiv, Addgene, iGEM Registry, SynBioHub, UniProt, NCBI databases |
 | Physics / Mathematics | arXiv categories, MSC, NASA ADS / INSPIRE HEP path reserved |
 | Chemistry / Materials | Crossref, OpenAlex, ChemRxiv, ACS/RSC/Springer/Wiley access status |
 | Social Science / Economics | JEL, RePEc/NBER/SSRN, method type, working-paper status |

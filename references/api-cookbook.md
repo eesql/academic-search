@@ -172,6 +172,9 @@ curl -s "https://api.crossref.org/journals/2041-1723/works?rows=10&mailto=your@e
 # 关键词搜索
 curl -s "https://api.openalex.org/works?search=large+language+models&per-page=10&mailto=your@email.com"
 
+# 字段选择：限制返回字段以提升速度并降低 token 消耗
+curl -s "https://api.openalex.org/works?search=synthetic+biology+gene+circuit&per-page=10&select=id,title,authorships,publication_year,cited_by_count,doi,primary_location,open_access,concepts&mailto=your@email.com"
+
 # 按 DOI 查询
 curl -s "https://api.openalex.org/works/https://doi.org/10.1038/nature12373?mailto=your@email.com"
 
@@ -193,8 +196,62 @@ curl -s "https://api.openalex.org/authors?search=Yann+LeCun&per-page=10&mailto=y
 | `cited_by_count` | citation_count |
 | `open_access.oa_status` | open_access_status |
 | `primary_location.pdf_url` | pdf_url |
+| `id` | openalex_id |
+| `concepts[]` | openalex_concepts[] |
 
 **注意**：OpenAlex 的概念分类适合跨学科召回，但具体期刊/会议质量仍应按 discipline profile 判断。
+
+---
+
+## OpenAlex 合成生物学查询（推荐写法）
+
+OpenAlex 在合成生物学检索中适合作为跨学科召回与元数据补全来源。优先使用 `search=` 覆盖主题关键词，再用年份、类型、OA 或已验证的 concept ID 做辅助过滤。
+
+### 正确的 search 关键词查询
+
+```bash
+# 用 search= 而非仅靠 concepts.id，获取更高相关性的结果
+curl -s "https://api.openalex.org/works?search=synthetic+biology+metabolic+engineering+CRISPR+gene+circuit&filter=publication_year:2024-2026,type:journal-article&sort=cited_by_count:desc&per-page=10&select=id,title,authorships,publication_year,cited_by_count,doi,primary_location,open_access,concepts&mailto=your@email.com" \
+  -H "User-Agent: academic-search-skill/1.x (mailto:your@email.com)"
+```
+
+### 避免的写法
+
+```bash
+# 错误 1：不要用管道符拼接 concepts.id 的 OR 条件，容易触发 400 或语义不符合预期
+curl -s "https://api.openalex.org/works?filter=concepts.id:C169760540|or.concepts.id:C121457385"
+
+# 错误 2：不要只用宽泛 concepts.id 过滤合成生物学主题，结果会混入大量相邻学科
+curl -s "https://api.openalex.org/works?filter=concepts.id:C150903083"
+```
+
+### concepts.id 参考与使用边界
+
+- `C150903083`：Biotechnology，可能覆盖合成生物学，但范围偏宽。
+- 使用前先查询概念端点：`https://api.openalex.org/concepts?search=synthetic+biology`。
+- concept ID 只能作为辅助过滤信号，不应替代 `search=` 关键词相关性。
+- 当 concept ID 不确定时，优先分多组 `search=` 查询，再按标题、摘要、concepts 和 venue 人工/规则筛选。
+
+### search + concepts.id 组合
+
+```bash
+# search 覆盖核心词，concepts.id 仅作辅助过滤；ID 必须先验证精确性
+curl -s "https://api.openalex.org/works?search=synthetic+biology+gene+circuit&filter=concepts.id:C150903083,publication_year:2024-2026&sort=cited_by_count:desc&per-page=10&select=id,title,authorships,publication_year,cited_by_count,doi,primary_location,open_access,concepts&mailto=your@email.com" \
+  -H "User-Agent: academic-search-skill/1.x (mailto:your@email.com)"
+```
+
+### 合成生物学字段关注点
+
+| OpenAlex 字段 | 用途 |
+|---------------|------|
+| `title` | 判断主题相关性 |
+| `authorships[]` | 作者、机构、国家和作者身份消歧 |
+| `publication_year` | 年份过滤和同年引用比较 |
+| `cited_by_count` | OpenAlex 自有引用计数，不能等同 Google Scholar |
+| `primary_location` | 首选来源、期刊、OA 页面和 PDF 候选 |
+| `open_access` | OA 状态补充，精确 PDF 仍优先用 Unpaywall 验证 |
+| `concepts[]` | 学科标签和 score，用于辅助相关性判断 |
+| `doi` | DOI 精确查询、Crossref/Unpaywall 合并和去重 |
 
 ---
 
@@ -270,6 +327,150 @@ curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&i
 | `result[pmid].source` | venue |
 | `result[pmid].articleids[type=doi].value` | doi |
 | `result[pmid].uid` | pubmed_id |
+
+---
+
+## Europe PMC
+
+**根 URL**：`https://www.ebi.ac.uk/europepmc/webservices/rest`
+**鉴权**：无需
+**格式**：JSON / XML
+**适用**：生命科学开放全文、PMCID、预印本、引用补充、MeSH/全文字段补全
+
+```bash
+# 关键词搜索
+curl -s "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=synthetic+biology+gene+circuit&format=json&pageSize=10"
+
+# DOI 精确查询
+curl -s "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1038/s41587-020-0500-9%22&format=json"
+
+# 预印本搜索（Europe PMC preprint records）
+curl -s "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=synthetic+biology+SRC:PPR&format=json&pageSize=10"
+
+# 获取 Europe PMC 全文 XML（source/id 来自搜索结果，如 PMC/PMC1234567）
+curl -s "https://www.ebi.ac.uk/europepmc/webservices/rest/{source}/{id}/fullTextXML"
+```
+
+**响应字段映射**：
+
+| JSON 字段 | 标准字段 |
+|-----------|---------|
+| `resultList.result[].title` | title |
+| `authorString` | authors[] |
+| `pubYear` | year |
+| `journalTitle` | venue |
+| `doi` | doi |
+| `pmid` | pubmed_id |
+| `pmcid` | pmcid |
+| `pubTypeList.pubType[]` | publication_type |
+| `isOpenAccess` | open_access_status |
+| `hasPDF` / `inEPMC` | full_text_status 候选信号 |
+
+**注意**：`isOpenAccess=true`、`hasPDF=true` 需要继续验证 URL 和 Content-Type 后才能标记为 `open_pdf`。
+
+---
+
+## bioRxiv / medRxiv
+
+**根 URL**：`https://api.biorxiv.org`
+**鉴权**：无需
+**格式**：JSON
+**适用**：生命科学和医学预印本；合成生物学最新进展扫描
+
+```bash
+# 按 DOI 查询 bioRxiv 记录
+curl -s "https://api.biorxiv.org/details/biorxiv/10.1101/2024.01.01.123456/na/json"
+
+# 按日期窗口获取 bioRxiv 记录（可分页）
+curl -s "https://api.biorxiv.org/details/biorxiv/2026-01-01/2026-01-31/0/json"
+
+# medRxiv 同样使用 details/medrxiv
+curl -s "https://api.biorxiv.org/details/medrxiv/2026-01-01/2026-01-31/0/json"
+```
+
+**响应字段映射**：
+
+| JSON 字段 | 标准字段 |
+|-----------|---------|
+| `collection[].title` | title |
+| `collection[].authors` | authors[] |
+| `collection[].date` | publication_date / year |
+| `collection[].doi` | doi |
+| `collection[].category` | keywords[] |
+| `collection[].abstract` | abstract |
+| `collection[].published` | publication_type 补充信号 |
+
+**注意**：bioRxiv API 适合 DOI 和日期窗口检索；主题关键词发现优先用 Europe PMC 的 preprint 索引或 WebSearch scoped 到 `site:biorxiv.org`。所有结果标记为 `publication_type="preprint"`，不要和 peer-reviewed 结果静默混排。
+
+---
+
+## NCBI Life-Science Databases
+
+**根 URL**：`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/`
+**鉴权**：无需（有 API Key 可提升速率）
+**格式**：XML / JSON
+**适用**：合成生物学中的基因、序列、SRA/GEO 数据集、BioProject、BioSample 等 accession 补全
+
+```bash
+# Gene：按基因和物种搜索
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gene&term=araC%5BGene%20Name%5D+AND+Escherichia+coli%5BOrganism%5D&retmode=json&email=your@email.com"
+
+# Nucleotide：按 accession 查询序列记录
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=nucleotide&id=NC_000913&retmode=json&email=your@email.com"
+
+# SRA：按关键词搜索测序数据
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=sra&term=synthetic+biology+Escherichia+coli&retmode=json&email=your@email.com"
+
+# GEO DataSets：按关键词搜索表达数据
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gds&term=metabolic+engineering+yeast&retmode=json&email=your@email.com"
+
+# elink：从 PubMed 记录跳转关联数据
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/elink.fcgi?dbfrom=pubmed&db=sra&id={pmid}&retmode=json&email=your@email.com"
+```
+
+**字段写入建议**：
+
+| NCBI 来源 | 标准字段 |
+|-----------|----------|
+| Gene symbol / description | `gene_symbols` |
+| Nucleotide / GenBank / RefSeq accession | `sequence_accessions` |
+| SRA run / study accession | `sra_accessions` |
+| GEO accession | `geo_accessions` |
+| Organism / BioSample metadata | `organism`、`strain`、`chassis` |
+
+**注意**：NCBI 记录用于补全工程对象和数据集，不应替代论文来源。引用论文仍优先使用 PubMed、Europe PMC、Crossref、OpenAlex。
+
+---
+
+## UniProt
+
+**根 URL**：`https://rest.uniprot.org`
+**鉴权**：无需
+**格式**：JSON / TSV / FASTA
+**适用**：蛋白 accession、功能注释、基因名、物种和序列信息
+
+```bash
+# 搜索蛋白记录
+curl -s "https://rest.uniprot.org/uniprotkb/search?query=gene:araC+AND+organism_name:%22Escherichia+coli%22&fields=accession,id,protein_name,gene_names,organism_name,cc_function&format=json&size=10"
+
+# 按 accession 查询单条记录
+curl -s "https://rest.uniprot.org/uniprotkb/P0A9E0.json"
+
+# TSV 输出便于表格处理
+curl -s "https://rest.uniprot.org/uniprotkb/search?query=synthetic+biology&fields=accession,protein_name,gene_names,organism_name&format=tsv&size=10"
+```
+
+**响应字段映射**：
+
+| JSON 字段 | 标准字段 |
+|-----------|---------|
+| `primaryAccession` | protein_accessions[] |
+| `genes[].geneName.value` | gene_symbols[] |
+| `organism.scientificName` | organism |
+| `proteinDescription.recommendedName.fullName.value` | keywords[] / 备注 |
+| `comments[type=FUNCTION]` | data_availability 或摘要补充说明 |
+
+**注意**：UniProt 是蛋白和功能注释来源，不是论文排序来源。用于合成生物学检索时，应把 accession 和功能说明回填到已确认论文的元数据中。
 
 ---
 

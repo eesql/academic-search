@@ -15,6 +15,7 @@
   "publication_type": "conference",
   "venue": "NeurIPS 2017",
   "doi": "10.5555/3295222.3295349",
+  "openalex_id": null,
   "arxiv_id": "1706.03762",
   "pubmed_id": null,
   "pmcid": null,
@@ -24,6 +25,7 @@
   "cnki_url": null,
   "abstract": "The dominant sequence transduction models...",
   "keywords": [],
+  "openalex_concepts": [],
   "mesh_terms": [],
   "jel_codes": [],
   "msc_codes": [],
@@ -31,6 +33,22 @@
   "study_type": null,
   "sample_size": null,
   "population": null,
+  "organism": null,
+  "strain": null,
+  "chassis": null,
+  "pathway": null,
+  "engineering_goal": null,
+  "experimental_system": null,
+  "gene_symbols": [],
+  "protein_accessions": [],
+  "sequence_accessions": [],
+  "geo_accessions": [],
+  "sra_accessions": [],
+  "plasmid_ids": [],
+  "igem_part_ids": [],
+  "sbol_ids": [],
+  "protocol_url": null,
+  "biosafety_level": null,
   "citation_count": 90000,
   "download_count": null,
   "open_access_status": "green",
@@ -60,6 +78,7 @@
 | `publication_type` | string | 否 | 文献类型，如 `journal-article`、`conference`、`preprint`、`review`、`clinical-trial`、`book-chapter`、`working-paper` |
 | `venue` | string | 否 | 会议/期刊名称，包含年份（如 `NeurIPS 2017`） |
 | `doi` | string | 否 | 全局唯一标识，格式 `10.xxx/xxx` |
+| `openalex_id` | string | 否 | OpenAlex Work ID，如 `https://openalex.org/W2741809807` |
 | `arxiv_id` | string | 否 | arXiv ID，仅数字+点格式（如 `1706.03762`） |
 | `pubmed_id` | string | 否 | PubMed PMID |
 | `pmcid` | string | 否 | PubMed Central 全文 ID |
@@ -69,6 +88,7 @@
 | `cnki_url` | string | 否 | CNKI 论文详情页 URL（知网特有，格式 `https://kns.cnki.net/kcms2/article/abstract?v=...`） |
 | `abstract` | string | 否 | 摘要原文 |
 | `keywords` | string[] | 否 | 关键词列表（知网、部分期刊平台提供） |
+| `openalex_concepts` | object[] | 否 | OpenAlex concepts 列表，建议保留 id、display_name、score；用于辅助相关性判断，不作为唯一学科判定依据 |
 | `mesh_terms` | string[] | 否 | 医学主题词 |
 | `jel_codes` | string[] | 否 | 经济学 JEL 分类 |
 | `msc_codes` | string[] | 否 | 数学 MSC 分类 |
@@ -76,6 +96,22 @@
 | `study_type` | string | 否 | 医学/社科研究类型，如 RCT、cohort、case-control、survey、qualitative |
 | `sample_size` | integer | 否 | 研究样本量 |
 | `population` | string | 否 | 研究对象、人群或样本来源 |
+| `organism` | string | 否 | 研究物种或工程对象，如 `Escherichia coli`、`Saccharomyces cerevisiae` |
+| `strain` | string | 否 | 菌株、细胞系或具体工程宿主 |
+| `chassis` | string | 否 | 合成生物学底盘系统，如 E. coli、酵母、哺乳动物细胞、cell-free extract |
+| `pathway` | string | 否 | 目标代谢通路、信号通路或工程路线 |
+| `engineering_goal` | string | 否 | 工程目标，如 biosensor、pathway optimization、gene circuit、bioproduction、biocontainment |
+| `experimental_system` | string | 否 | 实验系统，如 in vivo、in vitro、cell-free、microfluidic、computational design |
+| `gene_symbols` | string[] | 否 | 基因符号列表 |
+| `protein_accessions` | string[] | 否 | UniProt 等蛋白 accession |
+| `sequence_accessions` | string[] | 否 | GenBank / RefSeq / ENA 等序列 accession |
+| `geo_accessions` | string[] | 否 | GEO 数据集 accession |
+| `sra_accessions` | string[] | 否 | SRA 测序数据 accession |
+| `plasmid_ids` | string[] | 否 | Addgene 或其他质粒库 ID |
+| `igem_part_ids` | string[] | 否 | iGEM Registry part ID，如 `BBa_...` |
+| `sbol_ids` | string[] | 否 | SBOL URI、display ID 或 SynBioHub 记录 ID |
+| `protocol_url` | string | 否 | protocols.io、补充材料或开放实验协议链接 |
+| `biosafety_level` | string | 否 | BSL 或 biosafety 相关标注；仅在来源明确给出时填写 |
 | `citation_count` | integer | 否 | 引用数（来自 Scholar 或 Semantic Scholar） |
 | `download_count` | integer | 否 | 下载次数（CNKI 特有字段，其他平台为 null） |
 | `open_access_status` | string | 否 | 开放获取状态，如 `gold`、`green`、`hybrid`、`bronze`、`closed`、`unknown` |
@@ -161,9 +197,16 @@
 | `doi` | ACM DL > IEEE > CNKI > Semantic Scholar > arXiv |
 | `bibtex` | ACM DL > arXiv > 拼装生成 |
 | `keywords` | CNKI > 出版商页面 > 其他平台 |
+| `openalex_id` / `openalex_concepts` | OpenAlex |
 | `mesh_terms` | PubMed / Europe PMC |
 | `jel_codes` | RePEc / Crossref / 出版商页面 |
 | `code_url` | Papers with Code > 论文官方页面 > GitHub 链接 |
+| `gene_symbols` / `protein_accessions` | UniProt > NCBI Gene > 论文正文/补充材料 |
+| `sequence_accessions` / `geo_accessions` / `sra_accessions` | NCBI E-utilities > Europe PMC 全文 > 论文补充材料 |
+| `plasmid_ids` | Addgene > 论文补充材料 |
+| `igem_part_ids` | iGEM Registry > 论文正文/补充材料 |
+| `sbol_ids` | SynBioHub > 论文补充材料 |
+| `protocol_url` | protocols.io > Europe PMC 全文 > 出版商补充材料 |
 | `download_count` | 仅 CNKI 提供，无需合并 |
 
 ### 合并示例
