@@ -172,6 +172,9 @@ curl -s "https://api.crossref.org/journals/2041-1723/works?rows=10&mailto=your@e
 # 关键词搜索
 curl -s "https://api.openalex.org/works?search=large+language+models&per-page=10&mailto=your@email.com"
 
+# 字段选择：限制返回字段以提升速度并降低 token 消耗
+curl -s "https://api.openalex.org/works?search=synthetic+biology+gene+circuit&per-page=10&select=id,title,authorships,publication_year,cited_by_count,doi,primary_location,open_access,concepts&mailto=your@email.com"
+
 # 按 DOI 查询
 curl -s "https://api.openalex.org/works/https://doi.org/10.1038/nature12373?mailto=your@email.com"
 
@@ -193,8 +196,62 @@ curl -s "https://api.openalex.org/authors?search=Yann+LeCun&per-page=10&mailto=y
 | `cited_by_count` | citation_count |
 | `open_access.oa_status` | open_access_status |
 | `primary_location.pdf_url` | pdf_url |
+| `id` | openalex_id |
+| `concepts[]` | openalex_concepts[] |
 
 **注意**：OpenAlex 的概念分类适合跨学科召回，但具体期刊/会议质量仍应按 discipline profile 判断。
+
+---
+
+## OpenAlex 合成生物学查询（推荐写法）
+
+OpenAlex 在合成生物学检索中适合作为跨学科召回与元数据补全来源。优先使用 `search=` 覆盖主题关键词，再用年份、类型、OA 或已验证的 concept ID 做辅助过滤。
+
+### 正确的 search 关键词查询
+
+```bash
+# 用 search= 而非仅靠 concepts.id，获取更高相关性的结果
+curl -s "https://api.openalex.org/works?search=synthetic+biology+metabolic+engineering+CRISPR+gene+circuit&filter=publication_year:2024-2026,type:journal-article&sort=cited_by_count:desc&per-page=10&select=id,title,authorships,publication_year,cited_by_count,doi,primary_location,open_access,concepts&mailto=your@email.com" \
+  -H "User-Agent: academic-search-skill/1.x (mailto:your@email.com)"
+```
+
+### 避免的写法
+
+```bash
+# 错误 1：不要用管道符拼接 concepts.id 的 OR 条件，容易触发 400 或语义不符合预期
+curl -s "https://api.openalex.org/works?filter=concepts.id:C169760540|or.concepts.id:C121457385"
+
+# 错误 2：不要只用宽泛 concepts.id 过滤合成生物学主题，结果会混入大量相邻学科
+curl -s "https://api.openalex.org/works?filter=concepts.id:C150903083"
+```
+
+### concepts.id 参考与使用边界
+
+- `C150903083`：Biotechnology，可能覆盖合成生物学，但范围偏宽。
+- 使用前先查询概念端点：`https://api.openalex.org/concepts?search=synthetic+biology`。
+- concept ID 只能作为辅助过滤信号，不应替代 `search=` 关键词相关性。
+- 当 concept ID 不确定时，优先分多组 `search=` 查询，再按标题、摘要、concepts 和 venue 人工/规则筛选。
+
+### search + concepts.id 组合
+
+```bash
+# search 覆盖核心词，concepts.id 仅作辅助过滤；ID 必须先验证精确性
+curl -s "https://api.openalex.org/works?search=synthetic+biology+gene+circuit&filter=concepts.id:C150903083,publication_year:2024-2026&sort=cited_by_count:desc&per-page=10&select=id,title,authorships,publication_year,cited_by_count,doi,primary_location,open_access,concepts&mailto=your@email.com" \
+  -H "User-Agent: academic-search-skill/1.x (mailto:your@email.com)"
+```
+
+### 合成生物学字段关注点
+
+| OpenAlex 字段 | 用途 |
+|---------------|------|
+| `title` | 判断主题相关性 |
+| `authorships[]` | 作者、机构、国家和作者身份消歧 |
+| `publication_year` | 年份过滤和同年引用比较 |
+| `cited_by_count` | OpenAlex 自有引用计数，不能等同 Google Scholar |
+| `primary_location` | 首选来源、期刊、OA 页面和 PDF 候选 |
+| `open_access` | OA 状态补充，精确 PDF 仍优先用 Unpaywall 验证 |
+| `concepts[]` | 学科标签和 score，用于辅助相关性判断 |
+| `doi` | DOI 精确查询、Crossref/Unpaywall 合并和去重 |
 
 ---
 

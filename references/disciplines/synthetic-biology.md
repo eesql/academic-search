@@ -23,12 +23,15 @@ Use for synthetic biology, metabolic engineering, genome engineering, gene circu
 
 Keep paper sources separate from engineering-object sources. Use Addgene, iGEM Registry, SynBioHub, UniProt, NCBI, and protocols.io to enrich confirmed papers rather than to rank papers as if they were bibliographic databases.
 
+For OpenAlex, prefer `search=` keyword queries for synthetic biology topics. Use `concepts.id` only after validating the concept ID with `https://api.openalex.org/concepts?search=synthetic+biology`; broad concepts such as Biotechnology can mix synthetic biology with adjacent plant, agricultural, neuroscience, or general biotechnology papers. Read `references/site-patterns/openalex.org.md` before relying on OpenAlex concept filters.
+
 ## Query Expansion
 
 - Expand common synonyms: `synthetic biology` / `synbio`, `metabolic engineering` / `pathway engineering`, `gene circuit` / `genetic circuit`, `cell-free system` / `TXTL`, `chassis` / `host organism`.
 - Include organism, strain, or chassis names when known: `Escherichia coli`, `Saccharomyces cerevisiae`, `Bacillus subtilis`, mammalian cells, cell-free extracts.
 - Include engineering goal terms when relevant: biosensor, production titer, yield, productivity, pathway optimization, genetic toggle switch, logic gate, kill switch, biocontainment.
 - Use identifiers when present: PMID, PMCID, DOI, GenBank accession, SRA accession, GEO accession, UniProt accession, Addgene plasmid ID, iGEM part ID, SBOL URI.
+- For OpenAlex, build 2-3 `search=` queries around engineering terms before adding concept filters: `synthetic biology gene circuit`, `metabolic engineering pathway optimization`, `cell-free TXTL biosensor`.
 - Separate engineering-method papers from purely descriptive biology papers unless the user explicitly asks for pathway discovery, gene function, or natural mechanism background.
 - Keep preprints separate from peer-reviewed papers when safety, clinical, or translational claims matter.
 
@@ -46,6 +49,8 @@ Read `references/rankings/synthetic-biology-ranking.md` before prioritizing synt
 ## Output Fields
 
 Include PMID, PMCID, DOI, publication type, peer-reviewed/preprint status, organism, strain, chassis, pathway, engineering goal, experimental system, gene symbols, protein accessions, sequence accessions, GEO/SRA accessions, plasmid IDs, iGEM part IDs, SBOL IDs, protocol URL, data availability, open_access_status, and full_text_status when available.
+
+When using OpenAlex, also include `openalex_id`, `openalex_concepts`, OpenAlex citation count source notes, and the selected `search=` query or concept filter used for retrieval when relevant.
 
 ## Safety Boundary
 

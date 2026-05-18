@@ -15,6 +15,7 @@
   "publication_type": "conference",
   "venue": "NeurIPS 2017",
   "doi": "10.5555/3295222.3295349",
+  "openalex_id": null,
   "arxiv_id": "1706.03762",
   "pubmed_id": null,
   "pmcid": null,
@@ -24,6 +25,7 @@
   "cnki_url": null,
   "abstract": "The dominant sequence transduction models...",
   "keywords": [],
+  "openalex_concepts": [],
   "mesh_terms": [],
   "jel_codes": [],
   "msc_codes": [],
@@ -76,6 +78,7 @@
 | `publication_type` | string | 否 | 文献类型，如 `journal-article`、`conference`、`preprint`、`review`、`clinical-trial`、`book-chapter`、`working-paper` |
 | `venue` | string | 否 | 会议/期刊名称，包含年份（如 `NeurIPS 2017`） |
 | `doi` | string | 否 | 全局唯一标识，格式 `10.xxx/xxx` |
+| `openalex_id` | string | 否 | OpenAlex Work ID，如 `https://openalex.org/W2741809807` |
 | `arxiv_id` | string | 否 | arXiv ID，仅数字+点格式（如 `1706.03762`） |
 | `pubmed_id` | string | 否 | PubMed PMID |
 | `pmcid` | string | 否 | PubMed Central 全文 ID |
@@ -85,6 +88,7 @@
 | `cnki_url` | string | 否 | CNKI 论文详情页 URL（知网特有，格式 `https://kns.cnki.net/kcms2/article/abstract?v=...`） |
 | `abstract` | string | 否 | 摘要原文 |
 | `keywords` | string[] | 否 | 关键词列表（知网、部分期刊平台提供） |
+| `openalex_concepts` | object[] | 否 | OpenAlex concepts 列表，建议保留 id、display_name、score；用于辅助相关性判断，不作为唯一学科判定依据 |
 | `mesh_terms` | string[] | 否 | 医学主题词 |
 | `jel_codes` | string[] | 否 | 经济学 JEL 分类 |
 | `msc_codes` | string[] | 否 | 数学 MSC 分类 |
@@ -193,6 +197,7 @@
 | `doi` | ACM DL > IEEE > CNKI > Semantic Scholar > arXiv |
 | `bibtex` | ACM DL > arXiv > 拼装生成 |
 | `keywords` | CNKI > 出版商页面 > 其他平台 |
+| `openalex_id` / `openalex_concepts` | OpenAlex |
 | `mesh_terms` | PubMed / Europe PMC |
 | `jel_codes` | RePEc / Crossref / 出版商页面 |
 | `code_url` | Papers with Code > 论文官方页面 > GitHub 链接 |

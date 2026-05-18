@@ -11,7 +11,8 @@ Use this reference when ranking synthetic biology and metabolic engineering pape
 | 3 | Reproducibility artifacts | Prefer papers with sequence accessions, plasmid IDs, iGEM part IDs, SBOL records, protocols, supplementary data, and strain/construct details |
 | 4 | Field-relevant source | Strong signals include Nature Biotechnology, ACS Synthetic Biology, Nucleic Acids Research, Metabolic Engineering, Biotechnology and Bioengineering, Synthetic Biology, and related specialist venues |
 | 5 | Adoption and buildability | Addgene availability, iGEM reuse, SBOL records, patent links, or follow-on citations can indicate practical reuse |
-| 6 | Citation count | Compare only within similar publication years; do not penalize new papers or preprints solely for low citations |
+| 6 | OpenAlex concept fit | Use OpenAlex `concepts[]` and scores only as auxiliary relevance signals; broad concept IDs can over-include adjacent biology fields |
+| 7 | Citation count | Compare only within similar publication years; do not penalize new papers or preprints solely for low citations |
 
 ## Fields to Extract
 
@@ -35,6 +36,9 @@ Use this reference when ranking synthetic biology and metabolic engineering pape
 - `data_availability`
 - `open_access_status`
 - `full_text_status`
+- `openalex_id`
+- `openalex_concepts`
+- OpenAlex retrieval query or concept filter when OpenAlex was a primary source
 
 ## Ranking Rules
 
@@ -43,4 +47,5 @@ Use this reference when ranking synthetic biology and metabolic engineering pape
 3. Use recent bioRxiv papers for latest-progress scans, but label them as preprints.
 4. Surface papers with reusable artifacts when the user asks about implementation, replication, construct design, or buildability.
 5. Separate descriptive biology papers from engineering papers unless the user asks for pathway discovery or mechanism background.
-6. For biosafety-sensitive topics, prefer review, governance, detection, containment, and risk-assessment sources over operational protocols.
+6. For OpenAlex searches, prefer `search=` keyword relevance over concepts-only filtering; verify any `concepts.id` before using it as a filter.
+7. For biosafety-sensitive topics, prefer review, governance, detection, containment, and risk-assessment sources over operational protocols.
